@@ -34,13 +34,20 @@
       const rightButton = document.getElementById("right-button");
       const freezeButton = document.getElementById("freeze-button");
       const freezeButtonLabel = freezeButton.querySelector("span:last-child");
+      const startButton = document.getElementById("start-button");
+      const stopButton = document.getElementById("stop-button");
       const restartButton = document.getElementById("restart-button");
+      const game = document.querySelector(".game");
 
       let position = START_POSITION;
       let attempts = 0;
       let score = 0;
       let busy = false;
       let moving = false;
+      let gameStarted = false;
+      let gamePaused = true;
+      let pauseStartedAt;
+      let busyBeforePause = true;
       let trainOffset = TRAIN_START;
       let trainStopOffset = 0;
       let approachDuration = TRAIN_VARIANTS[1].approachDuration;
@@ -93,6 +100,11 @@
         leftButton.disabled = value;
         rightButton.disabled = value;
         freezeButton.disabled = value || trainPhase !== "stopped";
+      }
+
+      function updateSessionControls() {
+        startButton.disabled = gameStarted && !gamePaused;
+        stopButton.disabled = !gameStarted || gamePaused;
       }
 
       function move(direction) {
@@ -194,11 +206,93 @@
         player.style.opacity = "";
       }
 
+      function getTimer(kind) {
+        return kind === "action" ? actionTimer : resumeTimer;
+      }
+
+      function setTimer(kind, timer) {
+        if (kind === "action") actionTimer = timer;
+        else resumeTimer = timer;
+      }
+
+      function armTimer(kind, timer) {
+        timer.dueAt = performance.now() + timer.remaining;
+        timer.id = window.setTimeout(() => {
+          if (getTimer(kind) !== timer) return;
+          setTimer(kind, undefined);
+          timer.callback();
+        }, timer.remaining);
+      }
+
+      function scheduleTimer(kind, callback, delay) {
+        clearTimer(kind);
+        const timer = { callback, remaining: delay, id: undefined, dueAt: undefined };
+        setTimer(kind, timer);
+        if (!gamePaused) armTimer(kind, timer);
+      }
+
+      function clearTimer(kind) {
+        const timer = getTimer(kind);
+        if (!timer) return;
+        window.clearTimeout(timer.id);
+        setTimer(kind, undefined);
+      }
+
+      function pauseTimers() {
+        for (const kind of ["action", "resume"]) {
+          const timer = getTimer(kind);
+          if (!timer || timer.id === undefined) continue;
+          window.clearTimeout(timer.id);
+          timer.id = undefined;
+          timer.remaining = Math.max(0, timer.dueAt - performance.now());
+        }
+      }
+
+      function resumeTimers() {
+        for (const kind of ["action", "resume"]) {
+          const timer = getTimer(kind);
+          if (timer && timer.id === undefined) armTimer(kind, timer);
+        }
+      }
+
       function clearTimers() {
-        window.clearTimeout(actionTimer);
-        window.clearTimeout(resumeTimer);
-        actionTimer = undefined;
-        resumeTimer = undefined;
+        clearTimer("action");
+        clearTimer("resume");
+      }
+
+      function startGame() {
+        if (!gameStarted) {
+          gameStarted = true;
+          gamePaused = false;
+          game.classList.remove("is-paused");
+          updateSessionControls();
+          showFeedback("Here comes the S-Bahn! Get ready to line up.");
+          startTrain();
+          return;
+        }
+        if (!gamePaused) return;
+        const pauseDuration = performance.now() - pauseStartedAt;
+        if (phaseStartedAt !== undefined) phaseStartedAt += pauseDuration;
+        gamePaused = false;
+        game.classList.remove("is-paused");
+        setBusy(busyBeforePause);
+        resumeTimers();
+        if (moving) animationFrame = window.requestAnimationFrame(animateTrain);
+        updateSessionControls();
+        showFeedback("Game resumed. Find a door and board when the train stops.");
+      }
+
+      function stopGame() {
+        if (!gameStarted || gamePaused) return;
+        gamePaused = true;
+        pauseStartedAt = performance.now();
+        busyBeforePause = busy;
+        window.cancelAnimationFrame(animationFrame);
+        pauseTimers();
+        setBusy(true);
+        game.classList.add("is-paused");
+        updateSessionControls();
+        showFeedback("Game paused. Press Start to continue.");
       }
 
       function nextTrain(newPassenger = false) {
@@ -217,8 +311,7 @@
         showFeedback(newPassenger
           ? "A new passenger is waiting for the next S-Bahn. Get ready to line up!"
           : "Grandma is staying right here for the next S-Bahn!", "miss");
-        resumeTimer = window.setTimeout(() => {
-          resumeTimer = undefined;
+        scheduleTimer("resume", () => {
           startTrain();
         }, 700);
       }
@@ -233,8 +326,7 @@
         setBusy(true);
         resetPlayerMotion();
         showFeedback("The train left without her. Grandma waits right here for the next one.", "miss");
-        resumeTimer = window.setTimeout(() => {
-          resumeTimer = undefined;
+        scheduleTimer("resume", () => {
           nextTrain();
         }, 700);
       }
@@ -271,8 +363,7 @@
         player.classList.add("walking");
         player.style.bottom = "19%";
         showFeedback("The train is stopped. Our commuter is marching in!");
-        actionTimer = window.setTimeout(() => {
-          actionTimer = undefined;
+        scheduleTimer("action", () => {
           player.classList.remove("walking");
           if (alignedDoor && trainPhase === "stopped") {
             boardedThisTrain = true;
@@ -293,8 +384,7 @@
           player.style.bottom = "";
           player.classList.add("bump");
           showFeedback("BONK! The train says nope. Our commuter says 😭", "miss");
-          resumeTimer = window.setTimeout(() => {
-            resumeTimer = undefined;
+          scheduleTimer("resume", () => {
             resetPlayerMotion();
             departAfterBump();
           }, 1550);
@@ -304,10 +394,15 @@
       leftButton.addEventListener("click", () => move(-1));
       rightButton.addEventListener("click", () => move(1));
       freezeButton.addEventListener("click", boardTrain);
+      startButton.addEventListener("click", startGame);
+      stopButton.addEventListener("click", stopGame);
 
       restartButton.addEventListener("click", () => {
         stopTrain();
         clearTimers();
+        gameStarted = true;
+        gamePaused = false;
+        game.classList.remove("is-paused");
         attempts = 0;
         score = 0;
         attemptCount.textContent = "0";
@@ -320,10 +415,12 @@
         trainOffset = TRAIN_START;
         updateTrainPosition();
         showFeedback("Find a door, then board during the 2-second stop.");
+        updateSessionControls();
         startTrain();
       });
 
       window.addEventListener("resize", updateTrainPosition);
       updateTrainPosition();
-      startTrain();
+      setBusy(true);
+      updateSessionControls();
     })();

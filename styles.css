@@ -627,7 +627,34 @@
       font-size: .82rem;
     }
 
+    .session-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .session-control {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 11px;
+    }
+
+    .session-control.start {
+      border-color: #14834d;
+      background: #14834d;
+      color: #fff;
+    }
+
+    .session-control.start:hover:not(:disabled) { background: #0e7041; }
+
+    .game.is-paused .player,
+    .game.is-paused .player * {
+      animation-play-state: paused !important;
+    }
+
+    .game.is-paused .player { transition: none; }
+
     .restart {
+      min-height: 44px;
       padding: 7px 11px;
       border: 1px solid #cbd9e0;
       border-radius: 9px;
@@ -675,7 +702,7 @@
         font-size: .9rem;
       }
       .control-button.walk { min-width: 0; width: auto; }
-      .below { justify-content: flex-end; margin-top: 8px; }
+      .below { margin-top: 8px; }
     }
 
     @media (max-width: 360px) {

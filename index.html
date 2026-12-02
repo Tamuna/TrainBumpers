@@ -83,12 +83,16 @@
       </div>
       <div class="feedback" id="feedback" role="status" aria-live="polite" aria-atomic="true">
         <span class="feedback-icon" aria-hidden="true">🚉</span>
-        <span id="feedback-text">Find a door, then board when the train stops.</span>
+        <span id="feedback-text">Press Start to catch the next train.</span>
         <span class="countdown" id="boarding-countdown" aria-hidden="true" hidden></span>
       </div>
     </section>
 
     <div class="below">
+      <div class="session-controls" aria-label="Game session controls">
+        <button class="control-button session-control start" id="start-button" type="button">Start</button>
+        <button class="control-button session-control" id="stop-button" type="button" disabled>Stop</button>
+      </div>
       <button class="restart" id="restart-button" type="button">↻ Restart</button>
     </div>
   </main>
