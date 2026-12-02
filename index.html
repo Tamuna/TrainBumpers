@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9f1f5">
+  <title>Train Bumpers</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game">
+    <header class="masthead">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🚆</div>
+        <div>
+          <h1>Train Bumpers</h1>
+          <p class="tagline">Catch your train!</p>
+        </div>
+      </div>
+      <div class="scoreboard" aria-label="Game score">
+        <div class="score"><strong id="attempt-count">0</strong><span>Attempts</span></div>
+        <div class="score"><strong id="score-count">0</strong><span>Points</span></div>
+      </div>
+    </header>
+
+    <section class="game-card" aria-label="Train boarding game">
+      <div class="scene" id="scene">
+        <div class="sky-glow" aria-hidden="true"></div>
+        <div class="cloud" aria-hidden="true"></div>
+        <div class="train" aria-hidden="true">
+          <div class="train-stripe"></div>
+          <div class="window one"></div>
+          <div class="window two"></div>
+          <div class="window three"></div>
+          <div class="window four"></div>
+          <div class="train-door one"><span class="door-label">OPEN</span><div class="door-opening"></div></div>
+          <div class="train-door two"><span class="door-label">OPEN</span><div class="door-opening"></div></div>
+          <div class="train-door center">
+            <span class="door-label">OPEN</span>
+            <div class="door-opening" id="target-door"></div>
+          </div>
+          <div class="train-door five"><span class="door-label">OPEN</span><div class="door-opening"></div></div>
+          <div class="train-door seven"><span class="door-label">OPEN</span><div class="door-opening"></div></div>
+        </div>
+        <div class="platform" aria-hidden="true">
+          <div class="platform-edge"></div>
+          <div class="tracks">
+            <div class="rail one"></div>
+            <div class="rail two"></div>
+          </div>
+        </div>
+        <div class="player" id="player" aria-label="German grandma commuter">
+          <div class="person" aria-hidden="true">
+            <div class="bun"></div>
+            <div class="hair"></div>
+            <div class="head"></div>
+            <div class="scarf"></div>
+            <div class="body"></div>
+            <div class="arm left"></div>
+            <div class="arm right"></div>
+            <div class="skirt"></div>
+            <div class="handbag"></div>
+            <div class="leg left"></div>
+            <div class="leg right"></div>
+          </div>
+          <span class="reaction-bubble" aria-hidden="true">😭</span>
+          <div class="player-shadow" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="controls" aria-label="Game controls">
+        <div class="move-controls">
+          <button class="control-button" id="left-button" type="button" aria-label="Move left">
+            <span class="arrow" aria-hidden="true">←</span><span>Left</span>
+          </button>
+          <button class="control-button" id="right-button" type="button" aria-label="Move right">
+            <span>Right</span><span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <button class="control-button walk" id="freeze-button" type="button">
+          <span aria-hidden="true">⏸</span><span>Freeze train!</span>
+        </button>
+      </div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite" aria-atomic="true">
+        <span class="feedback-icon" aria-hidden="true">🚉</span>
+        <span id="feedback-text">Find a door, then board when the train stops.</span>
+        <span class="countdown" id="boarding-countdown" aria-hidden="true" hidden></span>
+      </div>
+    </section>
+
+    <div class="below">
+      <button class="restart" id="restart-button" type="button">↻ Restart</button>
+    </div>
+  </main>
+
+  <script src="game.js" defer></script>
+</body>
+</html>
