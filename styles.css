@@ -330,7 +330,7 @@
       position: absolute;
       z-index: 4;
       bottom: 11%;
-      left: 20%;
+      left: 50%;
       width: clamp(48px, 8%, 68px);
       height: clamp(78px, 13.5%, 112px);
       transform: translateX(-50%);

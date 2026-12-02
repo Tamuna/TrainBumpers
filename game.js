@@ -428,6 +428,7 @@
       });
 
       window.addEventListener("resize", updateTrainPosition);
+      player.style.left = `${position}%`;
       updateTrainPosition();
       setBusy(true);
       updateSessionControls();
