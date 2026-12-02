@@ -60,6 +60,7 @@
       let animationFrame;
       let actionTimer;
       let resumeTimer;
+      let feedbackTimer;
       let lastHairColor = hairColors[0];
       let lastClothingPalette = clothingPalettes[0];
 
@@ -91,8 +92,18 @@
       }
 
       function showFeedback(message, kind = "") {
-        feedbackText.textContent = message;
+        if (feedbackText.textContent === message) {
+          feedback.dataset.kind = kind;
+          return;
+        }
+        window.clearTimeout(feedbackTimer);
+        feedbackText.classList.add("is-changing");
         feedback.dataset.kind = kind;
+        feedbackTimer = window.setTimeout(() => {
+          feedbackText.textContent = message;
+          window.requestAnimationFrame(() => feedbackText.classList.remove("is-changing"));
+          feedbackTimer = undefined;
+        }, 90);
       }
 
       function setBusy(value) {
@@ -111,7 +122,6 @@
         if (busy) return;
         position = Math.max(MIN_POSITION, Math.min(MAX_POSITION, position + direction * MOVE_STEP));
         player.style.left = `${position}%`;
-        showFeedback("Find a door. You can board when the train stops.");
       }
 
       function updateTrainPosition() {
@@ -158,9 +168,6 @@
             freezeButtonLabel.textContent = "Train leaving";
             boardingCountdown.hidden = true;
             setBusy(true);
-            showFeedback(boardedThisTrain
-              ? "Doors closing! The S-Bahn is on its way."
-              : "Doors closed! The train is leaving without you.", boardedThisTrain ? "success" : "miss");
           }
         } else if (trainPhase === "departing") {
           const progress = Math.min(1, phaseElapsed / DEPART_DURATION);
@@ -181,6 +188,7 @@
       function startTrain() {
         if (moving) return;
         chooseTrainVariant();
+        train.style.removeProperty("transition");
         moving = true;
         phaseStartedAt = undefined;
         trainPhase = "approach";
@@ -308,9 +316,7 @@
           player.style.left = `${position}%`;
         }
         resetPlayerMotion();
-        showFeedback(newPassenger
-          ? "A new passenger is waiting for the next S-Bahn. Get ready to line up!"
-          : "Grandma is staying right here for the next S-Bahn!", "miss");
+        if (newPassenger) showFeedback("A new passenger is waiting for the next S-Bahn. Get ready to line up!", "miss");
         scheduleTimer("resume", () => {
           startTrain();
         }, 700);
@@ -336,7 +342,6 @@
         phaseStartedAt = undefined;
         moving = true;
         freezeButtonLabel.textContent = "Train leaving";
-        showFeedback("Grandma stays put. The S-Bahn is leaving; another one is on its way.", "miss");
         animationFrame = window.requestAnimationFrame(animateTrain);
       }
 
@@ -369,13 +374,16 @@
             boardedThisTrain = true;
             const doorBounds = alignedDoor.getBoundingClientRect();
             const centerDifference = Math.abs(playerCenter - (doorBounds.left + doorBounds.width / 2));
+            const doorCenter = doorBounds.left + doorBounds.width / 2;
+            position = ((doorCenter - sceneBounds.left) / sceneBounds.width) * 100;
+            player.style.left = `${position}%`;
             const accuracyBonus = Math.round(100 * (1 - Math.min(1, centerDifference / (doorBounds.width / 2))));
             const points = Math.max(100, 1000 - Math.round(elapsedSeconds * 120)) + accuracyBonus;
             score += points;
             scoreCount.textContent = String(score);
             player.classList.add("boarding");
             player.style.bottom = "34%";
-            showFeedback(`All aboard! +${points} points — doors close in ${lastCountdown}s.`, "success");
+            showFeedback(`All aboard! +${points} points.`, "success");
             return;
           }
 

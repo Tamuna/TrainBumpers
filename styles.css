@@ -494,8 +494,9 @@
       transition: bottom 650ms ease-in, opacity 650ms ease-in;
     }
     .player.fallen .person { animation: tumble 650ms ease-in forwards; }
-    .player.boarding { opacity: .2; transition: left 170ms ease-out, bottom 420ms ease-in, opacity 360ms ease-in; }
-    .player.boarding .person { animation: step 150ms ease-in-out infinite alternate; }
+    .player.boarding { transition: left 170ms ease-out, bottom 420ms ease-in; }
+    .player.boarding .person { animation: board-into-train 650ms cubic-bezier(.4, 0, .7, .3) forwards; }
+    .player.boarding .player-shadow { opacity: 0; transition: opacity 320ms ease-out; }
     .reaction-bubble {
       position: absolute;
       z-index: 5;
@@ -528,6 +529,12 @@
     }
     @keyframes tumble {
       to { transform: rotate(95deg) translateX(14px); }
+    }
+    @keyframes board-into-train {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      35% { opacity: 1; transform: translateY(-8%) scale(.96); }
+      80%, 94% { opacity: 1; transform: translateY(-34%) scale(.82); }
+      100% { opacity: 0; transform: translateY(-40%) scale(.78); }
     }
     @keyframes turn-away {
       to { transform: rotateY(180deg); }
@@ -601,11 +608,17 @@
       font-size: .92rem;
       font-weight: 650;
       text-align: center;
+      transition: color 140ms ease;
     }
 
     .feedback[data-kind="success"] { color: #16704f; }
     .feedback[data-kind="miss"] { color: #a44c37; }
     .feedback-icon { font-size: 1.1rem; }
+    .feedback-copy {
+      display: inline-block;
+      transition: opacity 140ms ease, transform 140ms ease;
+    }
+    .feedback-copy.is-changing { opacity: 0; transform: translateY(3px); }
 
     .countdown {
       padding: 4px 8px;
